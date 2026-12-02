@@ -1,0 +1,83 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/housings_styles.css' %}">
+{% endblock %}
+
+{% block title %}Housing details{% endblock %}
+
+{% block content %}
+
+    <h2>Housing detail</h2>
+
+{#    HOUSING DETAIL DATA #}
+    <table>
+    <tr>
+        <td><b>Title:</b></td>
+        <td>{{ single_housing.title }}</td>
+    </tr>
+    <tr>
+        <td><b>Housing type:</b></td>
+        <td>{{ single_housing.get_type_display }}</td>
+    </tr>
+    <tr>
+        <td><b>Cost class:</b></td>
+        <td>{{ single_housing.get_costs_display }}</td>
+    </tr>
+    <tr>
+        <td><b>Location type:</b></td>
+        <td>{{ single_housing.get_location_display }}</td>
+    </tr>
+    <tr>
+        <td><b>Number of rooms:</b></td>
+        <td>{{ single_housing.rooms }}</td>
+    </tr>
+    <tr>
+        <td><b>Special feature:</b></td>
+        <td>{{ single_housing.specials }}</td>
+    </tr>
+    </table>
+
+{#    HOUSING VOTES #}
+    <div class="votes">
+        <span class="green">{{ upvotes }}</span>
+        <a href="{% url 'housing-vote' single_housing.id 'up' %}">
+            <img src="{% static 'images/arrow_up.png' %}" alt="Upvote housing">
+        </a>
+
+        <span class="red">{{ downvotes }}</span>
+        <a href="{% url 'housing-vote' single_housing.id 'down' %}">
+            <img src="{% static 'images/arrow_down.png' %}" alt="Downvote housing">
+        </a>
+    </div>
+
+{#    HOUSING COMMENTS #}
+
+    <div class="comments">Comments</div>
+    {#    Comments list #}
+    {% for comment in comments_on_the_housing %}
+        <p class="comment-meta">{{ comment.user.username }} on {{ comment.timestamp }}</p>
+        <p class="comment">{{ comment.text }}</p>
+    {% endfor %}
+    <br>
+
+    {#    Add new Comments #}
+    {% if user.is_authenticated %}
+        <p>Leave a comment here!</p>
+        <form method="POST">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <button type="submit">Add comment</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Login</a> to vote and comment.</p>
+    {% endif %}
+
+{#    BACK TO HOUSING LIST VIEW #}
+    <br>
+    <a href="{% url 'housing-list' %}">
+        Back to all housings
+    </a>
+
+{% endblock %}

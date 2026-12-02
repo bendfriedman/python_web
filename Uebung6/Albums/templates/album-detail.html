@@ -1,0 +1,55 @@
+{% extends 'album-base.html' %}
+{% load static %}
+
+{% block title %}Album detail{% endblock %}
+
+{% block content %}
+    <h2>Album detail</h2>
+
+    <table>
+        <tr><td><b>Title:</b></td><td>{{ single_album.title }}</td></tr>
+        <tr><td><b>Artist / Band:</b></td><td>{{ single_album.artist }}</td></tr>
+        <tr><td><b>Genre:</b></td><td>{{ single_album.get_genre_display }}</td></tr>
+        <tr><td><b>Description:</b></td><td>{{ single_album.description|linebreaksbr }}</td></tr>
+        <tr><td><b>Created by:</b></td><td>{{ single_album.user }}</td></tr>
+        <tr><td><b>Created at:</b></td><td>{{ single_album.created_at|date:"d.m.Y H:i" }}</td></tr>
+    </table>
+
+    <div class="comments">
+        <h3>Comments ({{ comments|length }})</h3>
+
+        {% for comment in comments %}
+            <div class="comment-box">
+                <p class="comment-meta">{{ comment.user.username }} on {{ comment.timestamp|date:"d.m.Y H:i" }}</p>
+                <p class="comment-text">{{ comment.text|linebreaksbr }}</p>
+
+                <div class="votes">
+                    <span class="green">{{ comment.get_upvotes_count }}</span>
+                    <a href="{% url 'comment-vote' single_album.pk comment.pk 'up' %}">
+                        <img src="{% static 'images/arrow_up.png' %}" alt="Upvote comment">
+                    </a>
+                    <span class="red">{{ comment.get_downvotes_count }}</span>
+                    <a href="{% url 'comment-vote' single_album.pk comment.pk 'down' %}">
+                        <img src="{% static 'images/arrow_down.png' %}" alt="Downvote comment">
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <p>No comments yet.</p>
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+            <form method="POST">
+                {% csrf_token %}
+                {{ comment_form.as_p }}
+                <button type="submit">Add comment</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}">Login</a> to comment and vote.</p>
+        {% endif %}
+    </div>
+
+    <br>
+    <a class="button delete" href="{% url 'album-delete' single_album.pk %}">Delete album</a>
+    <a href="{% url 'album-list' %}">Back to all albums</a>
+{% endblock %}
